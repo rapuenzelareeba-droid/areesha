@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Areesha Furqan | Graphic & UI/UX Designer</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-color: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --accent-color: #8b5cf6;
+            --accent-color-2: #d946ef;
+            --three-color: 0x8b5cf6;
+            --three-star-color: 0xffffff;
+        }
+
+        body.light-mode {
+            --bg-color: #f8f9fa;
+            --text-color: #121212;
+            --card-bg: #ffffff;
+            --card-border: rgba(0, 0, 0, 0.08);
+            --accent-color: #6d28d9;
+            --accent-color-2: #c026d3;
+            --three-color: 0xc4b5fd;
+            --three-star-color: 0x8b5cf6;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        @media (min-width: 1024px) and (pointer: fine) {
+            body { cursor: none; }
+            a, button { cursor: none; }
+        }
+
+        h1, h2, h3, .syne {
+            font-family: 'Syne', sans-serif;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            position: fixed; top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: none; z-index: 9999;
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+        }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 2px solid var(--accent-color-2);
+            border-radius: 50%;
+            position: fixed; top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: none; z-index: 9998;
+            transition: width 0.3s, height 0.3s, border-color 0.3s, opacity 0.3s;
+        }
+        .cursor-hover .cursor-dot { width: 0; height: 0; }
+        .cursor-hover .cursor-outline {
+            width: 60px; height: 60px;
+            border-color: var(--accent-color);
+            background-color: rgba(139, 92, 246, 0.1);
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--bg-color);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10000; flex-direction: column;
+            transition: opacity 0.5s ease;
+        }
+        .spinner {
+            width: 100px; height: 100px;
+            border: 8px solid var(--card-border);
+            border-top: 8px solid var(--accent-color); 
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Three.js Canvas Background */
+        #bg-canvas {
+            position: fixed; top: 0; left: 0;
+            z-index: -1; width: 100%; height: 100%;
+            opacity: 0.6;
+        }
+
+        /* Cards */
+        .pro-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+        .pro-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(to right, var(--accent-color), var(--accent-color-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 4px; }
+
+        .theme-toggle {
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover { background: var(--card-bg); }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="spinner"></div>
+        <p class="gradient-text text-xl syne">Loading Portfolio...</p>
+    </div>
+
+    <!-- Three.js Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full backdrop-blur-md z-50 py-4 px-4 md:px-8 flex justify-between items-center border-b" style="border-color: var(--card-border); background-color: rgba(0,0,0,0.1);">
+        <a href="#home" class="text-xl font-bold syne gradient-text">Areesha Furqan</a>
+        <ul class="hidden lg:flex gap-8 text-sm uppercase tracking-wider">
+            <li><a href="#home" class="hover:text-purple-400 transition">Home</a></li>
+            <li><a href="#about" class="hover:text-purple-400 transition">About</a></li>
+            <li><a href="#experience" class="hover:text-purple-400 transition">Experience</a></li>
+            <li><a href="#work" class="hover:text-purple-400 transition">Portfolio</a></li>
+            <li><a href="#tools" class="hover:text-purple-400 transition">Tools</a></li>
+            <li><a href="#contact" class="hover:text-purple-400 transition">Contact</a></li>
+        </ul>
+        <div class="flex gap-4 text-lg md:text-xl items-center">
+            <a href="https://www.linkedin.com/in/areesha-furqan/" target="_blank" class="hover:text-blue-500 hidden sm:block"><i class="fab fa-linkedin"></i></a>
+            <a href="https://www.instagram.com/areeshasdesigner15/" target="_blank" class="hover:text-pink-500 hidden sm:block"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.behance.net/areeshakhan27" target="_blank" class="hover:text-blue-400 hidden sm:block"><i class="fab fa-behance"></i></a>
+            <button id="theme-toggle" class="theme-toggle ml-2">
+                <i class="fas fa-sun" id="theme-icon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex flex-col justify-center items-center text-center px-4 pt-20">
+        <p class="text-base md:text-xl opacity-60 mb-2 tracking-widest uppercase">Hello, I am</p>
+        
+        <!-- Name Section -->
+        <h1 class="text-5xl sm:text-7xl md:text-9xl font-extrabold mb-6 tracking-tight leading-none">
+            <span class="block">AREESHA</span>
+            <span class="block gradient-text">FURQAN</span>
+        </h1>
+        
+        <!-- Separator Line (Alag karne ke liye) -->
+        <div class="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full mb-8"></div>
+        
+        <!-- Portfolio Text (Different Style) -->
+        <h2 class="text-xl md:text-3xl font-light tracking-[0.4em] uppercase opacity-80 mb-12">My Portfolio</h2>
+        
+        <div class="flex flex-wrap gap-4 justify-center">
+            <a href="#work" class="font-bold py-3 md:py-4 px-8 md:px-10 rounded-full transition duration-300 uppercase tracking-wider text-sm md:text-base" style="background: linear-gradient(to right, var(--accent-color), var(--accent-color-2)); color: white;">
+                View Work
+            </a>
+            <a href="#contact" class="font-bold py-3 md:py-4 px-8 md:px-10 rounded-full transition duration-300 uppercase tracking-wider text-sm md:text-base border-2" style="border-color: var(--card-border);">
+                Hire Me
+            </a>
+        </div>
+    </section>
+
+    <!-- About Me Section -->
+    <section id="about" class="py-16 md:py-24 px-4 md:px-8 backdrop-blur-md border-y" style="border-color: var(--card-border); background-color: var(--card-bg);">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-5xl font-bold mb-12 syne text-center">About <span class="gradient-text">Me</span></h2>
+            <div class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+                <!-- Image Part -->
+                <div class="w-48 h-48 md:w-80 md:h-80 flex-shrink-0 mb-6 md:mb-0 relative">
+                    <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-purple-500 to-pink-500 blur-xl opacity-40"></div>
+                    <img src="https://z-cdn-media.chatglm.cn/files/e2ce9111-d8b6-4476-9f2b-69f730084a7d.png?auth_key=1881981431-ae4d446bd87a42b3a050b017a7ea2c70-0-708d7deabbace58ba735648a08e8e164" alt="Areesha Furqan" class="w-full h-full object-cover rounded-3xl shadow-2xl border-4 relative z-10" style="border-color: var(--card-border);">
+                </div>
+                <!-- Text Part -->
+                <div class="flex-1 space-y-4 opacity-80 leading-relaxed text-sm md:text-lg text-center md:text-left">
+                    <p class="text-2xl font-bold gradient-text syne mb-6">Transforming Ideas into Impactful Visual Experiences</p>
+                    <p>
+                        Hi, I'm Areesha Furqan, a passionate Graphic Designer, UI/UX Designer, and Digital Marketing Enthusiast with experience in branding, social media design, website UI design, and digital content creation. I have worked on projects for both local and international clients, including branding projects for Australian clients and remote design work for international companies.
+                    </p>
+                    <p>
+                        Recently, I completed a branding project for a Canine Food & Enrichment brand, where I designed the logo, brand guide, design assets, and a Facebook cover image, helping the brand establish a strong and professional visual identity.
+                    </p>
+                    <p>
+                        I specialize in Canva Pro, Figma, Adobe Creative Suite, AI-powered design tools, and digital marketing strategies. I am continuously learning, exploring new design trends and marketing techniques, and committed to delivering high-quality, creative, and professional solutions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="py-16 md:py-24 px-4 md:px-8">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl md:text-5xl font-bold mb-12 text-center syne">Work <span class="gradient-text">Experience</span></h2>
+            <div class="relative border-l-2 ml-4 space-y-12 mt-12" style="border-color: var(--card-border);">
+                <!-- 1 -->
+                <div class="pl-8 relative">
+                    <div class="absolute -left-3 top-0 w-6 h-6 rounded-full" style="background: var(--accent-color);"></div>
+                    <p class="text-sm opacity-50">2026 (4 Months)</p>
+                    <h3 class="text-lg md:text-xl font-bold syne">Graphic Design Job (Remote) - G-W Studios</h3>
+                    <p class="opacity-60 mt-2 text-sm">Designed flyers and social media posts for international Etsy clients. Created packaging designs and AI-assisted marketing content.</p>
+                </div>
+                <!-- 2 -->
+                <div class="pl-8 relative">
+                    <div class="absolute -left-3 top-0 w-6 h-6 rounded-full" style="background: var(--accent-color);"></div>
+                    <p class="text-sm opacity-50">2026 (May)</p>
+                    <h3 class="text-lg md:text-xl font-bold syne">Freelance Graphic Designer - OZEE WEB & DIGITAL SERVICES</h3>
+                    <p class="opacity-60 mt-2 text-sm">Completed a branding project for an Australian client including logo redesign. Delivered sales-focused designs for international markets.</p>
+                </div>
+                <!-- 3 -->
+                <div class="pl-8 relative">
+                    <div class="absolute -left-3 top-0 w-6 h-6 rounded-full" style="background: var(--accent-color);"></div>
+                    <p class="text-sm opacity-50">2025 (4 Months)</p>
+                    <h3 class="text-lg md:text-xl font-bold syne">Graphic Design Intern - SMIT</h3>
+                    <p class="opacity-60 mt-2 text-sm">Skilled in Canva Pro with strong typography and visual design expertise. Focused on creating impactful, user-focused designs.</p>
+                </div>
+                <!-- 4 -->
+                <div class="pl-8 relative">
+                    <div class="absolute -left-3 top-0 w-6 h-6 rounded-full" style="background: var(--accent-color);"></div>
+                    <p class="text-sm opacity-50">2025 (Dec)</p>
+                    <h3 class="text-lg md:text-xl font-bold syne">Graphic Designer - LEDZGO Company (Bahrain)</h3>
+                    <p class="opacity-60 mt-2 text-sm">Created visual content, improved design expertise, and gained hands-on experience in a professional remote work environment.</p>
+                </div>
+                <!-- 5 -->
+                <div class="pl-8 relative">
+                    <div class="absolute -left-3 top-0 w-6 h-6 rounded-full" style="background: var(--accent-color);"></div>
+                    <p class="text-sm opacity-50">Sep 2025 - Oct 2025 (2 Months)</p>
+                    <h3 class="text-lg md:text-xl font-bold syne">Graphic Design & UI/UX Intern - Appverse Technologies</h3>
+                    <p class="opacity-60 mt-2 text-sm">Created visual and branding content, assisted in UI/UX design for web and mobile applications.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certificate Section -->
+    <section id="certificate" class="py-16 md:py-24 px-4 md:px-8 backdrop-blur-md border-y" style="border-color: var(--card-border); background-color: var(--card-bg);">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl md:text-5xl font-bold mb-4 syne">My <span class="gradient-text">Certificate</span></h2>
+            <p class="opacity-50 mb-10 md:mb-16 text-sm md:text-base">Graphic Designing (B-9) - Saylani Mass Training Programme</p>
+            
+            <div class="pro-card p-4 md:p-8 rounded-2xl inline-block">
+                <img src="https://z-cdn-media.chatglm.cn/files/7bd865fe-e70c-4336-9223-9c6d96a03784.jpeg?auth_key=1881981431-f90718ebf4ee4f36b709617dd173a60a-0-a3470d7598155d7549e3349c982e08d2" alt="Saylani Welfare Certificate" class="rounded-xl shadow-2xl mx-auto w-full max-w-md">
+                <div class="mt-6 text-left px-4">
+                    <h3 class="text-lg md:text-xl font-bold gradient-text">Saylani Welfare International Trust</h3>
+                    <p class="opacity-60 text-xs md:text-sm mt-1">Successfully completed Graphic Designing (B-9) | SMIT/2025/GD/B9/412900</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Cards Section -->
+    <section id="work" class="py-16 md:py-24 px-4 md:px-8">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-5xl font-bold mb-4 text-center syne">My <span class="gradient-text">Projects</span></h2>
+            <p class="text-center opacity-50 mb-10 md:mb-16 max-w-xl mx-auto text-sm md:text-base">Click on any project to view the design files and details in my Google Drive.</p>
+            
+            <!-- Grid 2 columns for large cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
+                <!-- 1. Brand Guide -->
+                <a href="https://drive.google.com/file/d/1KKOI-EpLgV_3KeA8CTvOeyEaXsIeYL50/view?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-book-open"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Brand Guide</h3>
+                    <p class="opacity-60 text-base flex-grow">Comprehensive brand guidelines and visual identity design.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+                
+                <!-- 2. Flyer -->
+                <a href="https://drive.google.com/drive/folders/1lYPqKklD6phmjQItaWsuxveGY7AqqhsT?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-file-alt"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Flyer</h3>
+                    <p class="opacity-60 text-base flex-grow">Modern promotional flyers designed for various platforms.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+                
+                <!-- 3. GZEE Project -->
+                <a href="https://drive.google.com/drive/folders/1a1Z4XXnkUSZ2I31BuNRya51f_DVopEXy?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-project-diagram"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">GZEE Project</h3>
+                    <p class="opacity-60 text-base flex-grow">Complete branding and design assets for GZEE.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+                
+                <!-- 4. Logos -->
+                <a href="https://drive.google.com/drive/folders/1M5esJG61JppTYPCGOJl8PK1hI38U51XW?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-pen-nib"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Logos</h3>
+                    <p class="opacity-60 text-base flex-grow">Minimalist and creative logo design collections.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+                
+                <!-- 5. Mockups -->
+                <a href="https://drive.google.com/drive/folders/1UbQ0h0e2qE5cP5awTMOZGSWPBUrPZHZF?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-magic"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Mockups</h3>
+                    <p class="opacity-60 text-base flex-grow">High-quality product and branding mockups.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+                
+                <!-- 6. Packaging -->
+                <a href="https://drive.google.com/drive/folders/1lPjjb5Y8R7Kw98ZUtQyKtgm-8z4CotH3?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-box"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Packaging</h3>
+                    <p class="opacity-60 text-base flex-grow">Product labels, tags, and packaging designs.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+                
+                <!-- 7. Portfolio -->
+                <a href="https://drive.google.com/drive/folders/1EpV0XfdKpBNwq7wa5N2qOR7pU8t1TXKF?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-folder-open"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Portfolio</h3>
+                    <p class="opacity-60 text-base flex-grow">View my complete collection of design projects.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+                
+                <!-- 8. Social Media Post -->
+                <a href="https://drive.google.com/drive/folders/1x_VlouzHDcRYaUeZe9sXJHhJAEy0W8Il?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-thumbs-up"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Social Media Post</h3>
+                    <p class="opacity-60 text-base flex-grow">Engaging social media content for marketing campaigns.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+                
+                <!-- 9. Tickets -->
+                <a href="https://drive.google.com/drive/folders/1FaMyGQNy8lFXFpVChTHvFZ1gWvKjX6xm?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-ticket-alt"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Tickets</h3>
+                    <p class="opacity-60 text-base flex-grow">Custom-designed event and promotional tickets.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+
+                <!-- 10. Resume -->
+                <a href="https://drive.google.com/drive/folders/1clwhh6tKZSYhEyE-5XmtR2DRumfCnory?usp=drive_link" target="_blank" class="pro-card p-8 md:p-12 rounded-2xl flex flex-col gap-6 work-card group">
+                    <div class="text-5xl md:text-6xl mb-4 group-hover:scale-110 transition gradient-text"><i class="fas fa-file-pdf"></i></div>
+                    <h3 class="text-2xl md:text-3xl font-bold syne">Resume</h3>
+                    <p class="opacity-60 text-base flex-grow">My professional CV detailing my experience and skills.</p>
+                    <span class="text-base font-semibold mt-4 flex items-center gap-2 gradient-text">View Project <i class="fas fa-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="tools" class="py-16 md:py-24 px-4 md:px-8 backdrop-blur-md border-y" style="border-color: var(--card-border); background-color: var(--card-bg);">
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="text-3xl md:text-5xl font-bold mb-4 syne">My <span class="gradient-text">Tools</span></h2>
+            <p class="opacity-50 mb-10 md:mb-16 text-sm md:text-base">Software & skills I use to bring ideas to life.</p>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8 justify-items-center">
+                <!-- Figma -->
+                <div class="pro-card p-6 rounded-xl flex flex-col items-center gap-4 w-full">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg" alt="Figma Logo" class="w-12 h-12 md:w-16 md:h-16 object-contain transition-transform duration-300 hover:scale-110">
+                    <span class="font-bold text-sm md:text-base">Figma</span>
+                </div>
+                <!-- Canva -->
+                <div class="pro-card p-6 rounded-xl flex flex-col items-center gap-4 w-full">
+                    <img src="https://z-cdn-media.chatglm.cn/files/5fbbeaa9-c406-4228-820f-c3a4a5ded486.jpeg?auth_key=1881986193-9dfc479bff434ed98d7894d528e38d39-0-79d9ed20f9e55cd29ba8d4d1d7b10f3e" alt="Canva Logo" class="w-12 h-12 md:w-16 md:h-16 object-contain transition-transform duration-300 hover:scale-110 rounded-full">
+                    <span class="font-bold text-sm md:text-base">Canva</span>
+                </div>
+                <!-- Adobe Illustrator -->
+                <div class="pro-card p-6 rounded-xl flex flex-col items-center gap-4 w-full">
+                    <img src="https://z-cdn-media.chatglm.cn/files/83a41bd1-05c9-4068-8b87-820b6f3abfb1.png?auth_key=1881986193-8b5f1fcabe494a9d846dc53ad71de710-0-dc7b6b95c798901261761701290afc8b" alt="Illustrator Logo" class="w-12 h-12 md:w-16 md:h-16  object-contain transition-transform rounded-full duration-300 hover:scale-110">
+                    <span class="font-bold text-sm md:text-base">Illustrator</span>
+                </div>
+                <!-- Adobe Photoshop -->
+                <div class="pro-card p-6 rounded-xl flex flex-col items-center gap-4 w-full">
+                    <img src="https://z-cdn-media.chatglm.cn/files/f312a135-2a6f-4e72-bccd-ef27c66879d1.png?auth_key=1881986193-a346c5dbbc6f40ab91d0cbcdbcb4a001-0-29d86e2cc9496cc5d8bd4cffc47eef8d" alt="Photoshop Logo" class="w-12 h-12 md:w-16 md:h-16 object-contain transition-transform rounded-full duration-300 hover:scale-110">
+                    <span class="font-bold text-sm md:text-base">Photoshop</span>
+                </div>
+                <!-- Adobe InDesign -->
+                <div class="pro-card p-6 rounded-xl flex flex-col items-center gap-4 w-full">
+                    <img src="https://z-cdn-media.chatglm.cn/files/112c9eec-8ff5-40ca-8604-22642a890675.png?auth_key=1881986193-966bcab2aa97492a812eaa629daa47a9-0-b7d7bce9e752d3b9f75a5570f703a7f5" alt="InDesign Logo" class="w-12 h-12 md:w-16 md:h-16 object-contain transition-transform rounded-full duration-300 hover:scale-110">
+                    <span class="font-bold text-sm md:text-base">InDesign</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 md:py-24 px-4 md:px-8">
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="text-3xl md:text-5xl font-bold mb-4 syne">Get In <span class="gradient-text">Touch</span></h2>
+            <p class="opacity-60 mb-10 md:mb-16 text-sm md:text-base">Have a project in mind or need a design consultation? Let's connect!</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-8 justify-items-center">
+                <!-- WhatsApp -->
+                <a href="https://wa.me/923158291297" target="_blank" class="pro-card p-4 md:p-8 rounded-xl flex flex-col items-center gap-3 w-full hover:text-green-400">
+                    <i class="fab fa-whatsapp text-3xl md:text-4xl text-green-500"></i>
+                    <span class="font-bold mt-2 text-sm md:text-base">WhatsApp</span>
+                    <span class="opacity-50 text-xs hidden md:block">0315-8291297</span>
+                </a>
+                <!-- Email -->
+                <a href="mailto:areeshak281@gmail.com" class="pro-card p-4 md:p-8 rounded-xl flex flex-col items-center gap-3 w-full hover:text-red-400">
+                    <i class="fas fa-envelope text-3xl md:text-4xl text-red-500"></i>
+                    <span class="font-bold mt-2 text-sm md:text-base">Email</span>
+                    <span class="opacity-50 text-xs hidden md:block">Gmail</span>
+                </a>
+                <!-- Behance -->
+                <a href="https://www.behance.net/areeshakhan27" target="_blank" class="pro-card p-4 md:p-8 rounded-xl flex flex-col items-center gap-3 w-full hover:text-blue-400">
+                    <i class="fab fa-behance text-3xl md:text-4xl text-blue-500"></i>
+                    <span class="font-bold mt-2 text-sm md:text-base">Behance</span>
+                    <span class="opacity-50 text-xs hidden md:block">Profile</span>
+                </a>
+                <!-- LinkedIn -->
+                <a href="https://www.linkedin.com/in/areesha-furqan/" target="_blank" class="pro-card p-4 md:p-8 rounded-xl flex flex-col items-center gap-3 w-full hover:text-blue-500">
+                    <i class="fab fa-linkedin text-3xl md:text-4xl text-blue-400"></i>
+                    <span class="font-bold mt-2 text-sm md:text-base">LinkedIn</span>
+                    <span class="opacity-50 text-xs hidden md:block">Connect</span>
+                </a>
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/areeshasdesigner15/" target="_blank" class="pro-card p-4 md:p-8 rounded-xl flex flex-col items-center gap-3 w-full hover:text-pink-500">
+                    <i class="fab fa-instagram text-3xl md:text-4xl text-pink-500"></i>
+                    <span class="font-bold mt-2 text-sm md:text-base">Instagram</span>
+                    <span class="opacity-50 text-xs hidden md:block">Profile</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center opacity-40 border-t" style="border-color: var(--card-border);">
+        <p>&copy; 2024 Areesha Furqan. All Rights Reserved.</p>
+    </footer>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // Custom Cursor
+        const dot = document.querySelector('.cursor-dot');
+        const outline = document.querySelector('.cursor-outline');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(dot, {duration: 0.1, x: e.clientX, y: e.clientY});
+            gsap.to(outline, {duration: 0.3, x: e.clientX, y: e.clientY});
+        });
+        document.querySelectorAll('a, button').forEach(link => {
+            link.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            link.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        let isDark = true;
+        themeToggle.addEventListener('click', () => {
+            isDark = !isDark;
+            if (isDark) {
+                document.body.classList.remove('light-mode');
+                themeIcon.classList.remove('fa-moon'); themeIcon.classList.add('fa-sun');
+                updateThreeColors(0x8b5cf6, 0xffffff);
+            } else {
+                document.body.classList.add('light-mode');
+                themeIcon.classList.remove('fa-sun'); themeIcon.classList.add('fa-moon');
+                updateThreeColors(0xc4b5fd, 0x8b5cf6);
+            }
+        });
+
+        // Preloader
+        window.addEventListener('load', () => {
+            gsap.to('#preloader', { opacity: 0, duration: 1, delay: 1, onComplete: () => document.getElementById('preloader').style.display = 'none' });
+            gsap.from('#home h1', {y: 50, opacity: 0, duration: 1, delay: 1.5, stagger: 0.2});
+            gsap.from('#home div.w-24', {width: 0, opacity: 0, duration: 1, delay: 1.8});
+            gsap.from('#home h2', {y: 30, opacity: 0, duration: 1, delay: 2});
+            gsap.from('#home a', {scale: 0, opacity: 0, duration: 0.8, delay: 2.3, stagger: 0.2});
+        });
+
+        // GSAP Scroll
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.work-card').forEach(card => {
+            gsap.from(card, { y: 80, opacity: 0, duration: 1, scrollTrigger: { trigger: card, start: 'top 85%' } });
+        });
+
+        // Three.js
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg-canvas'), alpha: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.setZ(30);
+
+        // 3D Shape (Torus Knot)
+        const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+        const material = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, wireframe: true, transparent: true, opacity: 0.3 });
+        const shape = new THREE.Mesh(geometry, material);
+        scene.add(shape);
+
+        const pointLight = new THREE.PointLight(0xffffff);
+        pointLight.position.set(5, 5, 5);
+        const ambientLight = new THREE.AmbientLight(0xffffff);
+        scene.add(pointLight, ambientLight);
+
+        let stars = [];
+        function addStar() {
+            const g = new THREE.SphereGeometry(0.15, 16, 16);
+            const m = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 });
+            const star = new THREE.Mesh(g, m);
+            const [x, y, z] = Array(3).fill().map(() => THREE.MathUtils.randFloatSpread(200));
+            star.position.set(x, y, z);
+            scene.add(star); stars.push(star);
+        }
+        Array(400).fill().forEach(addStar);
+
+        function updateThreeColors(shapeColor, starColor) {
+            material.color.setHex(shapeColor);
+            stars.forEach(star => star.material.color.setHex(starColor));
+        }
+
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = - (e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            shape.rotation.x += 0.003; shape.rotation.y += 0.005;
+            camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
+            camera.position.y += (mouseY * 5 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+    </script>
+</body>
+</html>
